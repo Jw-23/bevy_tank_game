@@ -1,0 +1,97 @@
+<svg width="400" height="500" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 车身金属蓝渐变 -->
+    <linearGradient id="bodyGradient" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" style="stop-color:#003366;stop-opacity:1" /> <!-- 深蓝阴影 -->
+      <stop offset="20%" style="stop-color:#4169E1;stop-opacity:1" /> <!-- 亮蓝 -->
+      <stop offset="50%" style="stop-color:#6495ED;stop-opacity:1" /> <!-- 高光 -->
+      <stop offset="80%" style="stop-color:#4169E1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#003366;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- 履带纹理 -->
+    <pattern id="trackPattern" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="50" height="8" fill="#333" />
+      <rect x="0" y="8" width="50" height="2" fill="#111" />
+    </pattern>
+  </defs>
+
+  <!-- 1. 左右履带 -->
+  <g>
+    <!-- 左履带 -->
+    <rect x="20" y="50" width="60" height="400" rx="5" fill="url(#trackPattern)" stroke="#111" stroke-width="2"/>
+    <!-- 右履带 -->
+    <rect x="320" y="50" width="60" height="400" rx="5" fill="url(#trackPattern)" stroke="#111" stroke-width="2"/>
+  </g>
+
+  <!-- 2. 车身主体 (Hull) -->
+  <g filter="drop-shadow(0px 5px 5px rgba(0,0,0,0.5))">
+    <!-- 主底盘 -->
+    <path d="M80,60 L320,60 L320,440 L80,440 Z" fill="#204060" />
+    <!-- 前装甲 (倾斜面) -->
+    <path d="M80,120 L320,120 L310,60 L90,60 Z" fill="#4169E1" />
+    <!-- 后引擎盖 -->
+    <rect x="80" y="350" width="240" height="90" fill="#191970" />
+    <!-- 引擎散热格栅 -->
+    <g transform="translate(100, 370)" fill="none" stroke="#000" stroke-width="2">
+      <line x1="0" y1="0" x2="200" y2="0"/>
+      <line x1="0" y1="15" x2="200" y2="15"/>
+      <line x1="0" y1="30" x2="200" y2="30"/>
+      <line x1="0" y1="45" x2="200" y2="45"/>
+    </g>
+  </g>
+
+  <!-- 3. 炮管 (Barrel) -->
+  <!-- 在炮塔下方但在车身上方 -->
+  <rect x="190" y="0" width="20" height="200" fill="#4682B4" stroke="#222" stroke-width="1"/>
+  <!-- 炮口制退器 -->
+  <rect x="185" y="0" width="30" height="25" rx="2" fill="#333" />
+  <!-- 抽烟装置 -->
+  <rect x="188" y="80" width="24" height="40" rx="2" fill="#4169E1" stroke="#222" />
+
+  <!-- 4. 炮塔 (Turret) -->
+  <g transform="translate(200, 250)">
+    <!-- 炮塔阴影 -->
+    <path d="M-90,-100 L90,-100 L110,80 L-110,80 Z" fill="rgba(0,0,0,0.3)" transform="translate(5,5)"/>
+    
+    <!-- 炮塔主体 -->
+    <path d="M-90,-100 L90,-100 L110,80 L-110,80 Z" fill="url(#bodyGradient)" stroke="#000080" stroke-width="2"/>
+    
+    <!-- 反应装甲块 (细节) -->
+    <rect x="-85" y="-95" width="30" height="40" fill="rgba(255,255,255,0.1)" stroke="rgba(0,0,0,0.2)"/>
+    <rect x="55" y="-95" width="30" height="40" fill="rgba(255,255,255,0.1)" stroke="rgba(0,0,0,0.2)"/>
+
+    <!-- 舱盖 (Commander Hatch) -->
+    <circle cx="-50" cy="30" r="20" fill="#191970" stroke="#333" stroke-width="2"/>
+    <line x1="-50" y1="10" x2="-50" y2="50" stroke="#555" stroke-width="2"/>
+  </g>
+
+  <!-- 5. 炮塔顶部的美国国旗 (涂装) -->
+  <!-- 放置在炮塔中央 -->
+  <g transform="translate(160, 200)">
+    <!-- 旗帜背景/白条 -->
+    <rect x="0" y="0" width="80" height="52" fill="white" stroke="#ccc" stroke-width="0.5"/>
+    
+    <!-- 红色条纹 (7条可见) -->
+    <rect x="0" y="0" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="8" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="16" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="24" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="32" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="40" width="80" height="4" fill="#B22234"/>
+    <rect x="0" y="48" width="80" height="4" fill="#B22234"/>
+    
+    <!-- 蓝色区域 (Canton) -->
+    <rect x="0" y="0" width="32" height="28" fill="#3C3B6E"/>
+    
+    <!-- 星星 (简化为点阵以保持SVG清晰度) -->
+    <g fill="white">
+       <circle cx="4" cy="4" r="1.5"/> <circle cx="12" cy="4" r="1.5"/> <circle cx="20" cy="4" r="1.5"/> <circle cx="28" cy="4" r="1.5"/>
+       <circle cx="8" cy="9" r="1.5"/> <circle cx="16" cy="9" r="1.5"/> <circle cx="24" cy="9" r="1.5"/>
+       <circle cx="4" cy="14" r="1.5"/> <circle cx="12" cy="14" r="1.5"/> <circle cx="20" cy="14" r="1.5"/> <circle cx="28" cy="14" r="1.5"/>
+       <circle cx="8" cy="19" r="1.5"/> <circle cx="16" cy="19" r="1.5"/> <circle cx="24" cy="19" r="1.5"/>
+       <circle cx="4" cy="24" r="1.5"/> <circle cx="12" cy="24" r="1.5"/> <circle cx="20" cy="24" r="1.5"/> <circle cx="28" cy="24" r="1.5"/>
+    </g>
+  </g>
+
+</svg>
