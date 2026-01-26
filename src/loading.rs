@@ -42,6 +42,7 @@ pub enum GameState {
     #[default]
     AssetLoading, // 1. 先进入加载状态
     Menu,
+    Lobby,
     InGame,
     GameOver,
 }

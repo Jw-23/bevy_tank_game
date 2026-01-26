@@ -18,7 +18,7 @@ use bevy::{
     state::{state::NextState, state_scoped::DespawnOnExit},
     transform::components::Transform,
 };
-use tracing::info;
+// use tracing::info;
 
 use crate::{
     bound::DespawnOnOffScreen,

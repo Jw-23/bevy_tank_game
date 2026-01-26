@@ -8,11 +8,14 @@ mod menu;
 mod enemy;
 mod score;
 mod game_over;
+mod network;
+
 use avian2d::{PhysicsPlugins, prelude::{ Gravity}};
 use bevy::prelude::*;
 
 use crate::{
-    bound::ConfineBoundPlugin, bullet::BulletPlugin, enemy::EnemyPlugin, game_over::GameOverPlugin, loading::LoadingPlugin, map::MapPlugin, menu::MenuPlugin, player::PlayerPlugin, score::ScorePlugin
+    bound::ConfineBoundPlugin, bullet::BulletPlugin, enemy::EnemyPlugin, game_over::GameOverPlugin, loading::LoadingPlugin, map::MapPlugin, menu::MenuPlugin, player::PlayerPlugin, score::ScorePlugin,
+    network::FullNetworkPlugin
 };
 
 fn main() {
@@ -37,5 +40,6 @@ fn main() {
         .add_plugins(BulletPlugin)
         .add_plugins(ScorePlugin)
         .add_plugins(GameOverPlugin)
+        .add_plugins(FullNetworkPlugin)
         .run();
 }

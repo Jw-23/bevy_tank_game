@@ -87,6 +87,34 @@ fn setup_main_menu(mut commands: Commands, font_assets: Res<FontAssets>) {
                     },
                 );
             // 生成推出按钮
+            // --- 多人游戏 按钮 ---
+            parent
+                .spawn((
+                    Button,
+                    Node {
+                        width: Val::Px(200.0),
+                        height: Val::Px(60.0),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        ..Default::default()
+                    },
+                    BackgroundColor(Color::srgb(0.3, 0.3, 0.5)),
+                    BorderRadius::all(Val::Px(10.0)),
+                ))
+                .with_child((
+                    Text::new("多人联机"),
+                    TextFont {
+                        font_size: 30.0,
+                        ..Default::default()
+                    },
+                    TextColor(Color::WHITE),
+                ))
+                .observe(
+                    |_trigger: On<Pointer<Click>>, mut next_state: ResMut<NextState<GameState>>| {
+                        next_state.set(GameState::Lobby);
+                    },
+                );
+
             parent
                 .spawn((
                     Button,
