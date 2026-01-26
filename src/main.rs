@@ -6,11 +6,13 @@ mod player;
 mod wall;
 mod menu;
 mod enemy;
+mod score;
+mod game_over;
 use avian2d::{PhysicsPlugins, prelude::{ Gravity}};
 use bevy::prelude::*;
 
 use crate::{
-    bound::ConfineBoundPlugin, bullet::BulletPlugin, enemy::EnemyPlugin, loading::LoadingPlugin, map::MapPlugin, menu::MenuPlugin, player::PlayerPlugin
+    bound::ConfineBoundPlugin, bullet::BulletPlugin, enemy::EnemyPlugin, game_over::GameOverPlugin, loading::LoadingPlugin, map::MapPlugin, menu::MenuPlugin, player::PlayerPlugin, score::ScorePlugin
 };
 
 fn main() {
@@ -33,5 +35,7 @@ fn main() {
         .add_plugins(PlayerPlugin)
         .add_plugins(EnemyPlugin)
         .add_plugins(BulletPlugin)
+        .add_plugins(ScorePlugin)
+        .add_plugins(GameOverPlugin)
         .run();
 }

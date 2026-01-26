@@ -13,7 +13,8 @@ impl Plugin for LoadingPlugin {
                 check_assets_ready.run_if(in_state(GameState::AssetLoading)),
             )
             .add_systems(OnExit(GameState::AssetLoading), cleanup_loading_ui)
-            .init_resource::<ImageAssets>();
+            .init_resource::<ImageAssets>()
+            .init_resource::<FontAssets>();
     }
 }
 
@@ -29,6 +30,10 @@ pub struct ImageAssets {
     pub brick_wall: Handle<Image>,
     pub metal_wall: Handle<Image>,
 }
+#[derive(Default, Resource)]
+pub struct FontAssets {
+    pub pingfang: Handle<Font>,
+}
 
 #[derive(Component)]
 pub struct MainCamera;
@@ -38,6 +43,7 @@ pub enum GameState {
     AssetLoading, // 1. 先进入加载状态
     Menu,
     InGame,
+    GameOver,
 }
 pub const INIT_STATE: OnEnter<GameState> = OnEnter(GameState::InGame);
 #[derive(Component, Debug)]
@@ -47,6 +53,7 @@ fn start_loading(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut image_assets: ResMut<ImageAssets>,
+    mut font_assets: ResMut<FontAssets>,
 ) {
     trace!("开始加载资源");
     commands.spawn((Camera2d::default(), MainCamera));
@@ -61,6 +68,7 @@ fn start_loading(
     image_assets.eagle_base = asset_server.load("eagle_base.png");
     // 加载苹果平方字体
     let font_pingfang = asset_server.load("fonts/PingFang-Regular.ttf");
+    font_assets.pingfang = font_pingfang.clone();
     commands.spawn((
         Node {
             align_items: AlignItems::Center,
@@ -121,7 +129,7 @@ fn cleanup_loading_ui(mut commands: Commands, query: Query<Entity, With<LoadingU
     }
 }
 
-#[derive(Default,Clone, Copy,PhysicsLayer)]
+#[derive(Default, Clone, Copy, PhysicsLayer)]
 pub enum GameLayer {
     #[default]
     Default,

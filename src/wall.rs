@@ -7,15 +7,15 @@ use bevy::{
     image::Image,
     math::{Vec2, Vec3},
     sprite::Sprite,
+    state::state_scoped::DespawnOnExit,
     transform::components::Transform,
 };
 
-use crate::loading::GameLayer;
+use crate::loading::{GameLayer, GameState};
 
 #[derive(Component)]
 
 pub struct Wall {
-    size: Vec2,
     pub property: WallProperty,
 }
 
@@ -56,9 +56,9 @@ pub fn spawn_wall(
         Collider::rectangle(size.x, size.y),
         Wall {
             property: property.clone(),
-            size,
         },
         CollisionEventsEnabled,
+        DespawnOnExit(GameState::InGame),
     ));
     // 基础物理五星，不受任何力的影响，有矩形的形状
     entity_commands.insert((RigidBody::Static, Collider::rectangle(size.x, size.y)));

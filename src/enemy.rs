@@ -1,22 +1,33 @@
-use avian2d::prelude::{Collider, CollisionLayers, Friction, LinearDamping, LinearVelocity, LockedAxes, RigidBody};
-use bevy::prelude::*;
+use avian2d::prelude::{
+    Collider, CollisionEventsEnabled, CollisionLayers, Friction, LinearDamping, LinearVelocity,
+    LockedAxes, RigidBody,
+};
+use bevy::{prelude::*, state::state_scoped::DespawnOnExit};
 use rand::Rng;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
 
 use crate::{
     bullet::BulletEmission,
-    loading::{GameLayer, ImageAssets},
+    loading::{GameLayer, GameState, ImageAssets},
     map::{GRID_SIZE, MAP_LAYOUT},
-    player::Tank,
+    player::Player,
 };
 
 pub struct EnemyPlugin;
 
 impl Plugin for EnemyPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<EnemySpawner>()
-            .add_systems(Update, (spawn_enemies, enemy_pathfinding, enemy_movement, enemy_shoot));
+        app.init_resource::<EnemySpawner>().add_systems(
+            Update,
+            (
+                spawn_enemies,
+                enemy_pathfinding,
+                enemy_movement,
+                enemy_shoot,
+            
+            ).run_if(in_state(GameState::InGame)),
+        );
     }
 }
 
@@ -53,7 +64,7 @@ fn spawn_enemies(
     mut commands: Commands,
     time: Res<Time>,
     mut spawner: ResMut<EnemySpawner>,
-    player_query: Query<&Transform, With<Tank>>,
+    player_query: Query<&Transform, With<Player>>,
     images: Res<ImageAssets>,
 ) {
     spawner.timer.tick(time.delta());
@@ -87,7 +98,7 @@ fn spawn_enemies(
         LinearDamping(5.0),
         LockedAxes::ROTATION_LOCKED,
         Friction::new(0.0),
-        Enemy { speed: 100.0 },
+        Enemy { speed: 50.0 },
         EnemyShootTimer(Timer::from_seconds(1.5, TimerMode::Repeating)),
         EnemyPathTimer(Timer::from_seconds(0.5, TimerMode::Repeating)),
         Path::default(),
@@ -101,6 +112,9 @@ fn spawn_enemies(
                 GameLayer::PlayerBullet,
             ],
         ),
+        // 允许检测碰撞事件
+        CollisionEventsEnabled,
+        DespawnOnExit(GameState::InGame),
     ));
 }
 
@@ -153,23 +167,34 @@ fn grid_to_world(row: usize, col: usize) -> Vec3 {
 fn is_passable(row: usize, col: usize) -> bool {
     let char = MAP_LAYOUT[row].chars().nth(col).unwrap();
     match char {
-        '#'|'@' | '~' | 'b' => false,
-        _  => true,
+        '#' | '@' | '~' | 'b' => false,
+        _ => true,
     }
 }
 
 fn find_path(start: Vec3, end: Vec3) -> Vec<Vec3> {
-    let Some(start_grid) = world_to_grid(start) else { return vec![]; };
-    let Some(end_grid) = world_to_grid(end) else { return vec![]; };
+    let Some(start_grid) = world_to_grid(start) else {
+        return vec![];
+    };
+    let Some(end_grid) = world_to_grid(end) else {
+        return vec![];
+    };
 
     let mut open_set = BinaryHeap::new();
-    open_set.push(Node { cost: 0, pos: start_grid });
+    open_set.push(Node {
+        cost: 0,
+        pos: start_grid,
+    });
 
     let mut came_from: HashMap<(usize, usize), (usize, usize)> = HashMap::new();
     let mut cost_so_far: HashMap<(usize, usize), i32> = HashMap::new();
     cost_so_far.insert(start_grid, 0);
 
-    while let Some(Node { cost: _, pos: current }) = open_set.pop() {
+    while let Some(Node {
+        cost: _,
+        pos: current,
+    }) = open_set.pop()
+    {
         if current == end_grid {
             break;
         }
@@ -191,10 +216,17 @@ fn find_path(start: Vec3, end: Vec3) -> Vec<Vec3> {
             }
 
             let new_cost = cost_so_far[&current] + 1;
-            if !cost_so_far.contains_key(&(next_r, next_c)) || new_cost < cost_so_far[&(next_r, next_c)] {
+            if !cost_so_far.contains_key(&(next_r, next_c))
+                || new_cost < cost_so_far[&(next_r, next_c)]
+            {
                 cost_so_far.insert((next_r, next_c), new_cost);
-                let priority = new_cost + (next_r as i32 - end_grid.0 as i32).abs() + (next_c as i32 - end_grid.1 as i32).abs();
-                open_set.push(Node { cost: priority, pos: (next_r, next_c) });
+                let priority = new_cost
+                    + (next_r as i32 - end_grid.0 as i32).abs()
+                    + (next_c as i32 - end_grid.1 as i32).abs();
+                open_set.push(Node {
+                    cost: priority,
+                    pos: (next_r, next_c),
+                });
                 came_from.insert((next_r, next_c), current);
             }
         }
@@ -203,9 +235,9 @@ fn find_path(start: Vec3, end: Vec3) -> Vec<Vec3> {
     let mut path = vec![];
     let mut current = end_grid;
     if !came_from.contains_key(&end_grid) && start_grid != end_grid {
-         return vec![];
+        return vec![];
     }
-    
+
     while current != start_grid {
         path.push(grid_to_world(current.0, current.1));
         match came_from.get(&current) {
@@ -220,7 +252,7 @@ fn find_path(start: Vec3, end: Vec3) -> Vec<Vec3> {
 fn enemy_pathfinding(
     time: Res<Time>,
     mut query: Query<(&Transform, &mut Path, &mut EnemyPathTimer), With<Enemy>>,
-    player_query: Query<&Transform, With<Tank>>,
+    player_query: Query<&Transform, With<Player>>,
 ) {
     let Ok(player_transform) = player_query.single() else {
         return;
@@ -237,9 +269,7 @@ fn enemy_pathfinding(
     }
 }
 
-fn enemy_movement(
-    mut query: Query<(&mut Transform, &mut LinearVelocity, &mut Path, &Enemy)>,
-) {
+fn enemy_movement(mut query: Query<(&mut Transform, &mut LinearVelocity, &mut Path, &Enemy)>) {
     for (mut transform, mut velocity, mut path, enemy) in query.iter_mut() {
         if let Some(target) = path.0.first() {
             let diff = *target - transform.translation;
@@ -250,7 +280,7 @@ fn enemy_movement(
                 velocity.0 = Vec2::ZERO;
             } else {
                 let direction = diff.normalize();
-                
+
                 let angle = direction.truncate().to_angle();
                 transform.rotation = Quat::from_rotation_z(angle - std::f32::consts::FRAC_PI_2);
 
@@ -272,13 +302,13 @@ fn enemy_shoot(
         if timer.0.is_finished() {
             let forward = transform.rotation * Vec3::Y;
             let bullet_start = transform.translation + forward * 30.0;
-            
+
             commands.trigger(BulletEmission {
                 rotation: transform.rotation,
                 center: bullet_start,
                 size: Some(Vec2::new(10., 30.)),
                 layer: GameLayer::EnemyBullet,
-                speed: enemy.speed * 2.,
+                speed: 2.*enemy.speed/60.,
             });
         }
     }
