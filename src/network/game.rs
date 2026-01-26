@@ -24,13 +24,25 @@ struct RemotePlayerComponent {
     id: uuid::Uuid,
 }
 
+// 在此 Bevy 版本中，Event 也是 Message。
+// 我们派生 Event 和 Message。
+#[derive(Message)] 
+pub struct ServerInputEvent {
+    pub client_id: uuid::Uuid,
+    pub move_axis: [f32; 2],
+    pub rotation: [f32; 4],
+    pub src_addr: SocketAddr,
+}
+
 pub struct NetworkGamePlugin;
 
 impl Plugin for NetworkGamePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RemotePlayers>()
+           .add_message::<ServerInputEvent>()
            .add_systems(Update, (
                server_receive_system.run_if(in_state(GameState::InGame).and(is_host)),
+               server_process_input_system.run_if(in_state(GameState::InGame).and(is_host)),
                server_broadcast_system.run_if(in_state(GameState::InGame).and(is_host)),
                client_receive_system.run_if(in_state(GameState::InGame).and(is_client)),
                sync_local_input_to_server.run_if(in_state(GameState::InGame).and(is_client)),
@@ -41,13 +53,10 @@ impl Plugin for NetworkGamePlugin {
 fn is_host(role: Res<NetworkRole>) -> bool { *role == NetworkRole::Server }
 fn is_client(role: Res<NetworkRole>) -> bool { *role == NetworkRole::Client }
 
-// Server: Receive Inputs
+// 服务器：接收输入 -> 发送事件
 fn server_receive_system(
-    mut commands: Commands,
     socket: Res<GameSocket>,
-    mut remote_players: ResMut<RemotePlayers>,
-    mut player_query: Query<(&mut Transform, &RemotePlayerComponent)>, 
-    images: Res<ImageAssets>,
+    mut events: MessageWriter<ServerInputEvent>,
 ) {
     let mut buf = [0u8; 1024];
     loop {
@@ -55,32 +64,12 @@ fn server_receive_system(
             Ok((len, src_addr)) => {
                 if let Ok(packet) = bincode::deserialize::<NetworkPacket>(&buf[..len]) {
                     if let NetworkPacket::PlayerInput { client_id, move_axis, rotation, .. } = packet {
-                        if let Some(info) = remote_players.map.get_mut(&client_id) {
-                            // Update Address in case it changed (NAT etc)
-                            info.addr = src_addr;
-                            
-                            if let Ok((mut transform, _)) = player_query.get_mut(info.entity) {
-                                transform.rotation = Quat::from_array(rotation);
-                                transform.translation.x += move_axis[0] * 2.0; // Speed 2.0 hack
-                                transform.translation.y += move_axis[1] * 2.0;
-                            }
-                        } else {
-                            info!("New Player Joined: {}", client_id);
-                            let new_player = commands.spawn((
-                                Sprite {
-                                    image: images.tank.clone(),
-                                    custom_size: Some(Vec2::new(32., 32.)),
-                                    color: Color::srgb(0.5, 0.5, 1.0),
-                                    ..Default::default()
-                                },
-                                Transform::from_xyz(0., 0., 0.1),
-                                RemotePlayerComponent { id: client_id },
-                            )).id();
-                            remote_players.map.insert(client_id, RemotePlayerInfo {
-                                entity: new_player,
-                                addr: src_addr,
-                            });
-                        }
+                        events.write(ServerInputEvent {
+                            client_id,
+                            move_axis,
+                            rotation,
+                            src_addr,
+                        });
                     }
                 }
             }
@@ -90,7 +79,47 @@ fn server_receive_system(
     }
 }
 
-// Server: Broadcast World State
+// 服务器：处理事件 -> 更新世界
+fn server_process_input_system(
+    mut events: MessageReader<ServerInputEvent>,
+    mut commands: Commands,
+    mut remote_players: ResMut<RemotePlayers>,
+    mut player_query: Query<(&mut Transform, &RemotePlayerComponent)>,
+    images: Res<ImageAssets>,
+) {
+    for event in events.read() {
+        // 处理新玩家加入逻辑
+        if !remote_players.map.contains_key(&event.client_id) {
+             info!("New Player Joined: {}", event.client_id);
+             let new_player = commands.spawn((
+                Sprite {
+                    image: images.tank.clone(),
+                    custom_size: Some(Vec2::new(32., 32.)),
+                    color: Color::srgb(0.5, 0.5, 1.0),
+                    ..Default::default()
+                },
+                Transform::from_xyz(0., 0., 0.1),
+                RemotePlayerComponent { id: event.client_id },
+            )).id();
+            remote_players.map.insert(event.client_id, RemotePlayerInfo {
+                entity: new_player,
+                addr: event.src_addr,
+            });
+        }
+        
+        // 处理移动逻辑
+        if let Some(info) = remote_players.map.get_mut(&event.client_id) {
+            info.addr = event.src_addr;
+            if let Ok((mut transform, _)) = player_query.get_mut(info.entity) {
+                transform.rotation = Quat::from_array(event.rotation);
+                transform.translation.x += event.move_axis[0] * 2.0; 
+                transform.translation.y += event.move_axis[1] * 2.0;
+            }
+        } 
+    }
+}
+
+// 服务器：广播世界状态
 fn server_broadcast_system(
     socket: Res<GameSocket>,
     remote_players: Res<RemotePlayers>,
@@ -100,8 +129,8 @@ fn server_broadcast_system(
 ) {
     let mut states = Vec::new();
     
-    // Host State
-    if let Some((t, _)) = local_player.iter().next() {
+    // 主机状态：使用 returning Result 的 single()
+    if let Ok((t, _)) = local_player.single() {
          states.push(NetPlayerState {
              id: local_id.0,
              translation: t.translation.to_array(),
@@ -109,7 +138,7 @@ fn server_broadcast_system(
          });
     }
     
-    // Remote States
+    // 远程玩家状态
     for (t, rp) in player_query.iter() {
         states.push(NetPlayerState {
             id: rp.id,
@@ -126,7 +155,7 @@ fn server_broadcast_system(
     }
 }
 
-// Client: Receive World State
+// 客户端：接收世界状态
 fn client_receive_system(
     mut commands: Commands,
     socket: Res<GameSocket>,
@@ -146,7 +175,7 @@ fn client_receive_system(
                              
                              if let Some(info) = remote_players.map.get(&p_state.id) {
                                  if let Ok(mut t) = transforms.get_mut(info.entity) {
-                                     // Lerp? Direct set for MVP
+                                     // 插值？暂时直接设置
                                      t.translation = Vec3::from_array(p_state.translation);
                                      t.rotation = Quat::from_array(p_state.rotation);
                                  }
@@ -161,7 +190,7 @@ fn client_receive_system(
                                      Transform::from_translation(Vec3::from_array(p_state.translation)),
                                      RemotePlayerComponent { id: p_state.id },
                                  )).id();
-                                 // Client doesn't need to know remote Addr
+                                 // 客户端不需要知道远程地址
                                  remote_players.map.insert(p_state.id, RemotePlayerInfo {
                                      entity: new_entity,
                                      addr: "0.0.0.0:0".parse().unwrap(), 
@@ -177,7 +206,7 @@ fn client_receive_system(
     }
 }
 
-// Client: Send Input
+// 客户端：发送输入
 fn sync_local_input_to_server(
     socket: Res<GameSocket>,
     target: Res<TargetServer>,
@@ -191,14 +220,16 @@ fn sync_local_input_to_server(
     if input.pressed(KeyCode::KeyA) { move_axis[0] -= 1.0; }
     if input.pressed(KeyCode::KeyD) { move_axis[0] += 1.0; }
     
+    // 在 Result 检查中使用 single()
     let rotation;
-    if let Some(t) = query.iter().next() {
+    if let Ok(t) = query.single() {
         rotation = t.rotation.to_array();
     } else {
         rotation = [0.0, 0.0, 0.0, 1.0];
     }
     
-    if move_axis != [0.0; 2] || true { // Always send for keepalive
+    // 始终发送以保持更新
+    if true { 
         let packet = NetworkPacket::PlayerInput {
             client_id: local_id.0,
             move_axis,
