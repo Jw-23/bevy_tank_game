@@ -45,3 +45,19 @@ pub struct DiscoverySocket(pub std::net::UdpSocket);
 pub struct TargetServer {
     pub addr: std::net::SocketAddr,
 }
+
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum TankType {
+    #[default]
+    US,
+    French,
+    British,
+}
+
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NetworkGamePhase {
+    #[default]
+    None,
+    Waiting,
+    Playing,
+}

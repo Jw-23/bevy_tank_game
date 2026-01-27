@@ -13,6 +13,7 @@ pub enum NetworkPacket {
     // 游戏协议
     JoinRequest { client_id: Uuid },
     JoinAck { server_id: Uuid },
+    StartGame,
     
     // 客户端 -> 服务器
     PlayerInput {
@@ -20,6 +21,7 @@ pub enum NetworkPacket {
         move_axis: [f32; 2], // x, y
         rotation: [f32; 4], // x, y, z, w
         shoot: bool,
+        tank_type: u8,
     },
     
     // 服务器 -> 客户端
@@ -33,4 +35,5 @@ pub struct NetPlayerState {
     pub id: Uuid,
     pub translation: [f32; 3],
     pub rotation: [f32; 4],
+    pub tank_type: u8,
 }

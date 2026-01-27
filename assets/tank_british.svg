@@ -1,0 +1,84 @@
+<svg width="300" height="380" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 车身绿色渐变 -->
+    <linearGradient id="uk_bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#6b8e23;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#304015;stop-opacity:1" />
+    </linearGradient>
+    <!-- 炮塔渐变 -->
+    <linearGradient id="uk_turretGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8fbc8f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#405228;stop-opacity:1" />
+    </linearGradient>
+    <!-- 履带纹理 -->
+    <pattern id="trackPattern" x="0" y="0" width="10" height="8" patternUnits="userSpaceOnUse">
+      <rect width="10" height="8" fill="#333"/>
+      <line x1="0" y1="7" x2="10" y2="7" stroke="#000" stroke-width="2"/>
+    </pattern>
+    <!-- 阴影 -->
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="0" dy="4" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.6"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="offsetblur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 左履带 -->
+  <rect x="0" y="50" width="55" height="330" fill="url(#trackPattern)" stroke="#111" stroke-width="1"/>
+  <!-- 右履带 -->
+  <rect x="245" y="50" width="55" height="330" fill="url(#trackPattern)" stroke="#111" stroke-width="1"/>
+
+  <!-- 车身 -->
+  <rect x="55" y="50" width="190" height="330" fill="url(#uk_bodyGrad)" stroke="#1a260e" stroke-width="2"/>
+  
+  <!-- 车头斜面 -->
+  <path d="M55 50 L245 50 L245 100 L55 100 Z" fill="#9acd32" opacity="0.5"/>
+
+  <!-- 散热口 -->
+  <g stroke="#000" stroke-width="3" opacity="0.6">
+    <line x1="75" y1="330" x2="225" y2="330"/>
+    <line x1="75" y1="345" x2="225" y2="345"/>
+    <line x1="75" y1="360" x2="225" y2="360"/>
+  </g>
+
+  <!-- 炮管 -->
+  <rect x="142" y="0" width="16" height="150" fill="#3e4a38" stroke="#000" stroke-width="1"/>
+  <rect x="142" y="0" width="16" height="40" fill="#1a202c"/>
+  <rect x="140" y="60" width="20" height="30" fill="#6b8e23" stroke="#000" stroke-width="1"/>
+
+  <!-- 炮塔 -->
+  <path d="M75 110 L225 110 L215 290 L85 290 Z" fill="url(#uk_turretGrad)" stroke="#1a260e" stroke-width="2" filter="url(#dropShadow)"/>
+
+  <!-- 英国国旗 -->
+  <g transform="translate(125, 170)">
+    <rect x="0" y="0" width="50" height="36" fill="#00247d"/>
+    <clipPath id="ukFlagClip">
+      <rect x="0" y="0" width="50" height="36"/>
+    </clipPath>
+    <g clip-path="url(#ukFlagClip)">
+      <!-- 白底 -->
+      <path d="M0 0 L50 36 M50 0 L0 36" stroke="#ffffff" stroke-width="6"/>
+      <!-- 红斜 -->
+      <path d="M0 0 L50 36 M50 0 L0 36" stroke="#cf142b" stroke-width="2"/> 
+      <!-- 白十字 -->
+      <path d="M25 0 L25 36 M0 18 L50 18" stroke="#ffffff" stroke-width="10"/>
+      <!-- 红十字 -->
+      <path d="M25 0 L25 36 M0 18 L50 18" stroke="#cf142b" stroke-width="6"/>
+    </g>
+    <rect x="0" y="0" width="50" height="36" fill="none" stroke="#000" stroke-width="1"/>
+  </g>
+
+  <!-- 舱盖细节 -->
+  <circle cx="110" cy="240" r="15" fill="#304015" stroke="#000" stroke-width="2"/>
+  <line x1="110" y1="225" x2="110" y2="255" stroke="#000" stroke-width="2"/>
+  
+  <!-- 顶部方块细节 -->
+  <rect x="90" y="120" width="25" height="30" fill="#000" opacity="0.2"/>
+  <rect x="185" y="120" width="25" height="30" fill="#000" opacity="0.2"/>
+</svg>

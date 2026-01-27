@@ -1,0 +1,73 @@
+<svg width="300" height="380" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 车身金属渐变 -->
+    <linearGradient id="fr_bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4a90e2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#003366;stop-opacity:1" />
+    </linearGradient>
+    <!-- 炮塔渐变 -->
+    <linearGradient id="fr_turretGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#5da9ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#004080;stop-opacity:1" />
+    </linearGradient>
+    <!-- 履带纹理 -->
+    <pattern id="trackPattern" x="0" y="0" width="10" height="8" patternUnits="userSpaceOnUse">
+      <rect width="10" height="8" fill="#333"/>
+      <line x1="0" y1="7" x2="10" y2="7" stroke="#000" stroke-width="2"/>
+    </pattern>
+    <!-- 炮塔阴影 -->
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="0" dy="4" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.6"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="offsetblur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 左履带 (贴边) -->
+  <rect x="0" y="50" width="55" height="330" fill="url(#trackPattern)" stroke="#111" stroke-width="1"/>
+  <!-- 右履带 (贴边) -->
+  <rect x="245" y="50" width="55" height="330" fill="url(#trackPattern)" stroke="#111" stroke-width="1"/>
+
+  <!-- 车身底盘 -->
+  <rect x="55" y="50" width="190" height="330" fill="url(#fr_bodyGrad)" stroke="#001a33" stroke-width="2"/>
+  
+  <!-- 车头斜面 -->
+  <path d="M55 50 L245 50 L245 100 L55 100 Z" fill="#2962ff" opacity="0.6"/>
+
+  <!-- 车尾散热口 (黑线) -->
+  <g stroke="#000" stroke-width="3" opacity="0.6">
+    <line x1="75" y1="330" x2="225" y2="330"/>
+    <line x1="75" y1="345" x2="225" y2="345"/>
+    <line x1="75" y1="360" x2="225" y2="360"/>
+  </g>
+
+  <!-- 炮管 -->
+  <rect x="142" y="0" width="16" height="150" fill="#2c5282" stroke="#000" stroke-width="1"/> <!-- 底部深色 -->
+  <rect x="142" y="0" width="16" height="40" fill="#1a202c"/> <!-- 炮口黑色 -->
+  <rect x="140" y="60" width="20" height="30" fill="#4299e1" stroke="#000" stroke-width="1"/> <!-- 炮管加固件 -->
+
+  <!-- 炮塔 -->
+  <path d="M75 110 L225 110 L215 290 L85 290 Z" fill="url(#fr_turretGrad)" stroke="#00264d" stroke-width="2" filter="url(#dropShadow)"/>
+
+  <!-- 法国国旗 (垂直条纹) -->
+  <g transform="translate(125, 170)">
+    <rect x="0" y="0" width="16" height="36" fill="#0055A4"/>
+    <rect x="16" y="0" width="18" height="36" fill="#FFFFFF"/>
+    <rect x="34" y="0" width="16" height="36" fill="#EF4135"/>
+    <rect x="0" y="0" width="50" height="36" fill="none" stroke="#000" stroke-width="1"/>
+  </g>
+
+  <!-- 舱盖细节 -->
+  <circle cx="110" cy="240" r="15" fill="#1a365d" stroke="#000" stroke-width="2"/>
+  <line x1="110" y1="225" x2="110" y2="255" stroke="#000" stroke-width="2"/>
+  
+  <!-- 顶部方块细节 (参考图样式) -->
+  <rect x="90" y="120" width="25" height="30" fill="#000" opacity="0.2"/>
+  <rect x="185" y="120" width="25" height="30" fill="#000" opacity="0.2"/>
+</svg>

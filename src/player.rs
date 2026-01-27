@@ -8,6 +8,7 @@ use crate::{
     bound::KeepInWindow,
     bullet::BulletEmission,
     loading::{GameLayer, GameState, ImageAssets, MainCamera, INIT_STATE},
+    network::resources::TankType,
 };
 pub struct PlayerPlugin;
 
@@ -38,12 +39,22 @@ impl Default for Player {
     }
 }
 
-fn spawn_palyer(mut commands: Commands, images: Res<ImageAssets>) {
+fn spawn_palyer(mut commands: Commands, images: Res<ImageAssets>, tank_type: Option<Res<TankType>>) {
+    let tank_image = if let Some(t) = tank_type {
+        match *t {
+            TankType::French => images.tank_french.clone(),
+            TankType::British => images.tank_british.clone(),
+            _ => images.tank.clone(),
+        }
+    } else {
+        images.tank.clone()
+    };
+
     let tank = Player::default();
     let player_entity = commands
         .spawn((
             Sprite {
-                image: images.tank.clone(),
+                image: tank_image,
                 custom_size: Some(tank.size),
                 color: Color::WHITE,
                 ..default()

@@ -13,7 +13,7 @@ impl Plugin for DiscoveryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<DiscoveryState>()
            .add_systems(Update, (
-               discovery_server_system.run_if(in_state(GameState::Lobby).and(is_host)),
+               discovery_server_system.run_if((in_state(GameState::Lobby).or(in_state(GameState::InGame))).and(is_host)),
                discovery_client_system.run_if(in_state(GameState::Lobby).and(is_client)),
            ));
     }

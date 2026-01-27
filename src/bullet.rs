@@ -27,6 +27,7 @@ use crate::{
     player::Player,
     score::Score,
     wall::{Wall, WallProperty},
+    network::resources::NetworkGamePhase
 };
 
 #[derive(Clone, Component)]
@@ -161,6 +162,7 @@ fn handle_bullet_hit_player(
     bullets: Query<Entity, With<Bullet>>,
     mut players: Query<(Entity, &mut Player)>,
     mut next_state: ResMut<NextState<GameState>>,
+    network_phase: Option<Res<NetworkGamePhase>>,
 ) {
     for event in collision_messages.read() {
         let e1 = event.collider1;
@@ -181,6 +183,13 @@ fn handle_bullet_hit_player(
             continue;
         };
         commands.entity(bullet).despawn();
+
+        if let Some(phase) = &network_phase {
+            if **phase == NetworkGamePhase::Waiting {
+                continue;
+            }
+        }
+
         if player.breakable() {
             commands.entity(player_entity).despawn();
             // 进入游戏结束状态

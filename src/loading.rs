@@ -21,6 +21,8 @@ impl Plugin for LoadingPlugin {
 #[derive(Resource, Default)]
 pub struct ImageAssets {
     pub tank: Handle<Image>,
+    pub tank_french: Handle<Image>,
+    pub tank_british: Handle<Image>,
     pub metal_bullet: Handle<Image>,
     pub bush: Handle<Image>,
     pub china_base: Handle<Image>,
@@ -59,6 +61,8 @@ fn start_loading(
     trace!("开始加载资源");
     commands.spawn((Camera2d::default(), MainCamera));
     image_assets.tank = asset_server.load("tank.png");
+    image_assets.tank_french = asset_server.load("tank_french.png");
+    image_assets.tank_british = asset_server.load("tank_british.png");
     image_assets.metal_bullet = asset_server.load("metal_bullet.png");
     image_assets.brick_wall = asset_server.load("brick_wall.png");
     image_assets.metal_wall = asset_server.load("metal_wall.png");

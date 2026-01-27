@@ -14,6 +14,8 @@ use crate::{
     player::Player,
 };
 
+use crate::network::resources::NetworkRole;
+
 pub struct EnemyPlugin;
 
 impl Plugin for EnemyPlugin {
@@ -21,13 +23,21 @@ impl Plugin for EnemyPlugin {
         app.init_resource::<EnemySpawner>().add_systems(
             Update,
             (
-                spawn_enemies,
+                spawn_enemies.run_if(should_spawn_enemies),
                 enemy_pathfinding,
                 enemy_movement,
                 enemy_shoot,
             
             ).run_if(in_state(GameState::InGame)),
         );
+    }
+}
+
+fn should_spawn_enemies(role: Option<Res<NetworkRole>>) -> bool {
+    if let Some(role) = role {
+        *role == NetworkRole::None
+    } else {
+        true
     }
 }
 
