@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - "main" # 允许 main 分支触发构建，以便生成可被 Tag 复用的缓存
 
 permissions:
   contents: write
@@ -26,6 +28,8 @@ jobs:
       # Cache cargo registry and build for faster subsequent builds
       - name: Cache Cargo configuration
         uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: "true"
 
       - name: Build
         run: cargo build --release --target x86_64-pc-windows-msvc
@@ -39,6 +43,8 @@ jobs:
             cp -r assets release/
           fi
           cd release
+          if [ -f ".env" ]; then
+            cp .env release/
           7z a ../bevy_tank_game_windows.zip *
           cd ..
       
