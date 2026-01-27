@@ -45,6 +45,7 @@ jobs:
           cd release
           if [ -f ".env" ]; then
             cp .env release/
+          fi
           7z a ../bevy_tank_game_windows.zip *
           cd ..
       
