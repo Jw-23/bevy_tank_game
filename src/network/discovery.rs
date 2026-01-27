@@ -4,7 +4,7 @@ use uuid::Uuid;
 use bincode;
 
 use crate::loading::GameState;
-use crate::network::protocol::{NetworkPacket, DISCOVERY_PORT};
+use crate::network::protocol::{NetworkPacket, DISCOVERY_PORT, GAME_PORT};
 use crate::network::resources::{DiscoveryState, NetworkRole, LocalPlayerId, ServerInfo, DiscoverySocket};
 
 pub struct DiscoveryPlugin;
@@ -85,9 +85,13 @@ fn discovery_client_system(
                 if let Ok(packet) = bincode::deserialize::<NetworkPacket>(&buf[..len]) {
                     if let NetworkPacket::DiscoveryPong { server_name, server_id } = packet {
                         // 记录发现的服务器
+                        // 修正: DiscoveryPong 来自发现端口，但游戏通信需要用游戏端口
+                        let mut game_addr = src_addr;
+                        game_addr.set_port(GAME_PORT);
+
                         discovery.found_servers.insert(server_id, ServerInfo {
                             name: server_name,
-                            addr: src_addr,
+                            addr: game_addr, // 使用修正后的游戏端口地址
                             last_seen: time.elapsed_secs_f64(),
                         });
                     }
