@@ -124,6 +124,8 @@ fn server_process_input_system(
                     ..Default::default()
                 },
                 Transform::from_xyz(0., 0., 0.1),
+                GlobalTransform::default(),
+                Visibility::default(),
                 RemotePlayerComponent { id: event.client_id },
             )).id();
             
@@ -166,7 +168,7 @@ fn server_process_input_system(
 // 服务器：广播世界状态
 fn server_broadcast_system(
     socket: Res<GameSocket>,
-    mut remote_players: ResMut<RemotePlayers>, // 获取 RemotePlayers 资源
+    remote_players: ResMut<RemotePlayers>, // 获取 RemotePlayers 资源
     player_query: Query<(&Transform, &RemotePlayerComponent)>, 
     local_player: Query<(&Transform, &Player)>, 
     local_id: Res<LocalPlayerId>,
@@ -274,6 +276,8 @@ fn client_receive_system(
                                              ..Default::default()
                                          },
                                          Transform::from_translation(Vec3::from_array(p_state.translation)),
+                                         GlobalTransform::default(),
+                                         Visibility::default(),
                                          RemotePlayerComponent { id: p_state.id },
                                      )).id();
                                      
